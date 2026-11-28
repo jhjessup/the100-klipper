@@ -11,7 +11,7 @@ What makes ours unique
 - Added a few mods
   - Power Switch [Printables link](https://www.printables.com/model/600340-c14-socketfused-switch-mount-for-the-100)
   - Split Cable Guides [Printables link](https://www.printables.com/model/538043-split-cable-guide-organizer-for-the-100-v11)
-  - Reveresed Screw Belt Fastener [Printables link](https://www.printables.com/model/538043-split-cable-guide-organizer-for-the-100-v11)
+  - Reversed Screw Belt Fastener
   - Klicky Probe [Printables link](https://www.printables.com/model/694623-pcb-klicky-mounts-for-the100-v11)
 - Refactored klipper config
   - Split theforgetfuldev's configuration into sections, like [cpxazn](https://github.com/cpxazn/klipper_config/tree/main/backups/fluidd-100)
