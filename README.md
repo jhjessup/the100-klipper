@@ -20,3 +20,60 @@ What makes ours unique
     - Remove references to shell commands
 - It's Ours
   - [9:28 SpeedBenchy](https://youtu.be/UMW2OY5mJ3A)
+
+## Hardware
+
+| Part | Details |
+|---|---|
+| Host | Banana Pi (user `klipper`, config in `/home/klipper/printer_data/config`) |
+| Controller | BTT SKR Pico (RP2040), connected to the host by UART on `/dev/ttyS3` |
+| Drivers | TMC2209 over UART (`gpio8`/`gpio9`): X = 0, Z = 1, Y = 2, E = 3. X and Y home sensorless |
+| Probe | Klicky on `gpio29`, dock at the back-left (`dockmove_x`/`dockmove_y` in `user_variables.cfg`) |
+| Multi-material | Mosaic Palette 2 on USB (`palette2.cfg`) |
+| Accelerometer | ADXL345 on a separate RP2040 Pico, only for input-shaper tuning (commented out in `input_shaper.cfg`) |
+| Web UI | Fluidd, with Fluidd's standard macros (`fluidd.cfg`) |
+
+## File layout
+
+- `printer.cfg`: includes everything, plus the MCU, fans and temperature sensors. Klipper writes tuned values (PID, mesh, probe Z offset, skew) to the `SAVE_CONFIG` block at the bottom. Don't set those values in other files, or `SAVE_CONFIG` will refuse to save.
+- `kinematics.cfg`, `extruder.cfg`, `bed.cfg`, `probe.cfg`, `input_shaper.cfg`, `palette2.cfg`: hardware settings. `probe.cfg` also holds the Klicky attach and dock macros.
+- `macros/`: print start/end, homing, bed mesh, filament and power macros.
+- `user_variables.cfg`: settings you edit. It holds `_User_Variables` (Klicky positions and speeds, how often to re-mesh) and `_CLIENT_VARIABLE` (Fluidd's pause, resume and cancel settings).
+- `fluidd.cfg`: a link to `~/fluidd-config/client.cfg`. Don't edit it; change `_CLIENT_VARIABLE` instead.
+- Not in Git: `variables.cfg` (live state written by Klipper, such as `probe_attached`), backups, logs and secrets. See `.gitignore`.
+
+## Slicer start and end G-code
+
+`START_PRINT` doesn't home the printer, and the probe macros need X and Y homed, so home first:
+
+```
+G28
+START_PRINT HOTEND=[first_layer_temperature] BED=[first_layer_bed_temperature] PURGE=1 PROBE=0
+```
+
+```
+END_PRINT
+```
+
+Optional `START_PRINT` options:
+- `START_X=` sets where the purge line starts (default 5).
+- `PRIME_DEPTH=` sets how far back the purge line runs.
+- `PROBE=1` re-meshes the bed every `prints_til_probe` prints and saves the mesh at the end of that print. Saving restarts Klipper.
+
+The placeholder names above are PrusaSlicer/OrcaSlicer style; adjust them for your slicer.
+
+## Rebuilding from scratch
+
+1. **Host:** install Klipper, Moonraker, Fluidd and fluidd-config, for example with [KIAUH](https://github.com/dw-0/kiauh). Enable the Banana Pi UART that shows up as `/dev/ttyS3`.
+   - TODO: record the OS image and how the UART was enabled.
+2. **Config:** clone this repo so that `printer_data/config` lands in `/home/klipper/printer_data/config`. Check that `fluidd.cfg` still links to `~/fluidd-config/client.cfg`.
+3. **Probe state:** dock the Klicky probe by hand, then create `variables.cfg`:
+   ```
+   [Variables]
+   probe_attached = 0
+   ```
+4. **Firmware:** build Klipper for the SKR Pico.
+   - In `make menuconfig`, choose Raspberry Pi RP2040, no bootloader, and UART0 on GPIO1/GPIO0 for communication (the usual SKR Pico UART settings).
+   - Flash it: hold the BOOT button, connect USB, and copy `out/klipper.uf2` to the board.
+   - TODO: save the `~/klipper/.config` used for the build as `firmware/skr-pico.config`.
+5. **Check:** restart Klipper. Home, check the probe Z offset (`PROBE_CALIBRATE`), and re-run PID tuning if the heater or thermistor changed.
