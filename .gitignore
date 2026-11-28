@@ -1,0 +1,18 @@
+# Live state written by Klipper's [save_variables] (not configuration)
+printer_data/config/variables.cfg
+
+# Automatic backups made by Klipper (SAVE_CONFIG) and Moonraker
+printer-*.cfg
+*.bkp
+
+# Secrets (passwords, API keys)
+*.secrets
+moonraker.secrets
+
+# Runtime data
+printer_data/logs/
+printer_data/gcodes/
+printer_data/database/
+printer_data/comms/
+printer_data/backup/
+*.log
