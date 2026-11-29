@@ -64,8 +64,9 @@ The placeholder names above are PrusaSlicer/OrcaSlicer style; adjust them for yo
 
 ## Rebuilding from scratch
 
-1. **Host:** install Klipper, Moonraker, Fluidd and fluidd-config, for example with [KIAUH](https://github.com/dw-0/kiauh). Enable the Banana Pi UART that shows up as `/dev/ttyS3`.
-   - TODO: record the OS image and how the UART was enabled.
+1. **Host:** Armbian on the Banana Pi. Install Klipper, Moonraker, Fluidd and fluidd-config, for example with [KIAUH](https://github.com/dw-0/kiauh). The SKR Pico connects over a hardware UART, which shows up as `/dev/ttyS3`.
+   - On Armbian, extra UARTs are usually enabled with a device-tree overlay listed on the `overlays=` line of `/boot/armbianEnv.txt` (or with `armbian-config`). The user `klipper` must be in the `dialout` group to open the port.
+   - TODO: record the exact setting. Check on the printer with `grep -i overlay /boot/armbianEnv.txt`, `ls -l /dev/ttyS3` and `groups klipper`.
 2. **Config:** clone this repo so that `printer_data/config` lands in `/home/klipper/printer_data/config`. Check that `fluidd.cfg` still links to `~/fluidd-config/client.cfg`.
 3. **Probe state:** dock the Klicky probe by hand, then create `variables.cfg`:
    ```
