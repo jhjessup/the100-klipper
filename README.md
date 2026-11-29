@@ -73,7 +73,7 @@ The placeholder names above are PrusaSlicer/OrcaSlicer style; adjust them for yo
    probe_attached = 0
    ```
 4. **Firmware:** build Klipper for the SKR Pico from the saved settings in [`firmware/skr-pico.config`](firmware/skr-pico.config). They are: RP2040, no bootloader (flash starts at 0x100), serial on UART0 GPIO0/GPIO1 at 250000 baud.
-   - Saved from Klipper v0.14 (unconfirmed). To check the version on the printer, run `git -C ~/klipper describe --tags`.
+   - Saved from Klipper v0.14.0. If you build a newer Klipper, `make olddefconfig` updates the options; check the version with `git -C ~/klipper describe --tags`.
    ```bash
    cp ~/printer_data/firmware/skr-pico.config ~/klipper/.config
    cd ~/klipper && make olddefconfig && make clean && make
