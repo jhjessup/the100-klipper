@@ -47,7 +47,7 @@ What makes ours unique
 `START_PRINT` homes the printer if needed, so the start G-code is one line:
 
 ```
-START_PRINT HOTEND=[first_layer_temperature] BED=[first_layer_bed_temperature] PURGE=1 PROBE=1
+START_PRINT HOTEND=[first_layer_temperature] BED=[first_layer_bed_temperature] PROBE=1
 ```
 
 ```
@@ -56,7 +56,9 @@ END_PRINT
 
 `START_PRINT` options:
 - `PROBE=1` probes an adaptive bed mesh covering only the printed objects (plus `adaptive_margin`). It is not saved. `PROBE=0` uses the saved `default` mesh, or none if there isn't one.
-- `PURGE=1` draws a purge line. `START_X=` sets where it starts (default 5) and `PRIME_DEPTH=` how far back it runs.
+- A purge line is drawn along the left edge by default; `PURGE=0` skips it. `START_X=` sets where it starts (default 5) and `PRIME_DEPTH=` how far back it runs.
+
+`BED_MESH_CALIBRATE` (from `START_PRINT`, the screen or the console) first heats the bed to at least `mesh_min_bed_temp` (55 °C, in `user_variables.cfg`) and waits. If it had to raise the bed target, it puts it back afterwards.
 
 Adaptive meshing needs object labels in the G-code:
 - PrusaSlicer: Print Settings → Output options → Label objects: **Firmware-specific**, with G-code flavor set to Klipper.
