@@ -44,21 +44,25 @@ What makes ours unique
 
 ## Slicer start and end G-code
 
-`START_PRINT` doesn't home the printer, and the probe macros need X and Y homed, so home first:
+`START_PRINT` homes the printer if needed, so the start G-code is one line:
 
 ```
-G28
-START_PRINT HOTEND=[first_layer_temperature] BED=[first_layer_bed_temperature] PURGE=1 PROBE=0
+START_PRINT HOTEND=[first_layer_temperature] BED=[first_layer_bed_temperature] PURGE=1 PROBE=1
 ```
 
 ```
 END_PRINT
 ```
 
-Optional `START_PRINT` options:
-- `START_X=` sets where the purge line starts (default 5).
-- `PRIME_DEPTH=` sets how far back the purge line runs.
-- `PROBE=1` re-meshes the bed every `prints_til_probe` prints and saves the mesh at the end of that print. Saving restarts Klipper.
+`START_PRINT` options:
+- `PROBE=1` probes an adaptive bed mesh covering only the printed objects (plus `adaptive_margin`). It is not saved. `PROBE=0` uses the saved `default` mesh, or none if there isn't one.
+- `PURGE=1` draws a purge line. `START_X=` sets where it starts (default 5) and `PRIME_DEPTH=` how far back it runs.
+
+Adaptive meshing needs object labels in the G-code:
+- PrusaSlicer: Print Settings → Output options → Label objects: **Firmware-specific**, with G-code flavor set to Klipper.
+- OrcaSlicer: Process → Others → **Exclude objects** turned on.
+
+Without labels, `PROBE=1` falls back to probing the whole bed. To refresh the saved `default` mesh, run `BED_MESH_CALIBRATE` and then `SAVE_CONFIG`.
 
 The placeholder names above are PrusaSlicer/OrcaSlicer style; adjust them for your slicer.
 
