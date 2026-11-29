@@ -58,7 +58,9 @@ END_PRINT
 - `PROBE=1` probes an adaptive bed mesh covering only the printed objects (plus `adaptive_margin`). It is not saved. `PROBE=0` uses the saved `default` mesh, or none if there isn't one.
 - A purge line is drawn along the left edge by default; `PURGE=0` skips it. `START_X=` sets where it starts (default 5) and `PRIME_DEPTH=` how far back it runs.
 
-`BED_MESH_CALIBRATE` (from `START_PRINT`, the screen or the console) first heats the bed to at least `mesh_min_bed_temp` (55 °C, in `user_variables.cfg`) and waits. If it had to raise the bed target, it puts it back afterwards.
+Bed mesh temperature:
+- From `START_PRINT`, the mesh runs at the first-layer bed temperature (`BED=`).
+- From the screen or console, `BED_MESH_CALIBRATE` heats the bed to at least `mesh_min_bed_temp` (55 °C, in `user_variables.cfg`) and puts the previous target back afterwards. `BED_MESH_CALIBRATE BED_TEMP=60` meshes at an exact temperature.
 
 Adaptive meshing needs object labels in the G-code:
 - PrusaSlicer: Print Settings → Output options → Label objects: **Firmware-specific**, with G-code flavor set to Klipper.
