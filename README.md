@@ -72,8 +72,13 @@ The placeholder names above are PrusaSlicer/OrcaSlicer style; adjust them for yo
    [Variables]
    probe_attached = 0
    ```
-4. **Firmware:** build Klipper for the SKR Pico.
-   - In `make menuconfig`, choose Raspberry Pi RP2040, no bootloader, and UART0 on GPIO1/GPIO0 for communication (the usual SKR Pico UART settings).
+4. **Firmware:** build Klipper for the SKR Pico from the saved settings in [`firmware/skr-pico.config`](firmware/skr-pico.config). They are: RP2040, no bootloader (flash starts at 0x100), serial on UART0 GPIO0/GPIO1 at 250000 baud.
+   ```bash
+   cp ~/printer_data/firmware/skr-pico.config ~/klipper/.config
+   cd ~/klipper && make olddefconfig && make clean && make
+   ```
+   - Adjust the first path to wherever this repo is cloned.
+   - `make olddefconfig` fills in any options added by newer Klipper versions.
    - Flash it: hold the BOOT button, connect USB, and copy `out/klipper.uf2` to the board.
-   - TODO: save the `~/klipper/.config` used for the build as `firmware/skr-pico.config`.
+   - After changing settings with `make menuconfig`, copy `~/klipper/.config` back into this repo.
 5. **Check:** restart Klipper. Home, check the probe Z offset (`PROBE_CALIBRATE`), and re-run PID tuning if the heater or thermistor changed.
